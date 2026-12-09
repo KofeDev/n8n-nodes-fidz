@@ -20,13 +20,17 @@ Saving the credential calls `GET /v1/me` to check the key.
 | Resource | Operation | What it does |
 | --- | --- | --- |
 | Customer | Get | Finds a customer by phone and returns the balance and available rewards. |
+| Customer | Get by CPF | Finds a customer by CPF (`POST /v1/customers/search`; the CPF goes in the body, never in the URL). |
 | Customer | Create | Registers a customer (phone and name) without a sale. An existing customer keeps their name. |
-| Sale | Register | Registers a sale: external ID, phone, amount in BRL (sent as cents), optional customer name and unit. Fidz calculates what the customer earns. |
+| Sale | Register | Registers a sale: external ID, phone or CPF, amount in BRL (sent as cents), optional customer name and unit. Fidz calculates what the customer earns. |
 | Sale | Cancel | Cancels a sale registered through the API, on any day, by its external ID. Takes back what is left of what it earned (never a negative balance). Cancelling again, or a sale already cancelled at the counter, returns `already: true`. |
 
 Notes:
 
 - The **external ID** is your own identifier for the sale. Sending the same sale again returns the first result with `replayed: true` and does not credit twice; sending it with different data returns an `idempotency_conflict` error.
+- **Phone or CPF**: at least one is required to register a sale. With both, the phone wins and the CPF is not sent. A sale with only a CPF that the customer has not entered in the Fidz app yet returns `pending_cpf: true` and `customer: null`; the balance waits on the CPF.
+- A customer the store knows only by CPF has `name` and `phone` set to `null` and `cpf_masked` filled in (`***.982.247-**`). This also applies to the customer in trigger events, so do not rely on `name` or `phone` being present.
+- Get by CPF only finds customers who have already entered their CPF in Fidz. Searches without a result are limited to 30 per hour per store.
 - **Unit** is optional when the store has one active unit. With several active units, pick one (the list comes from `GET /v1/me`) or the API answers `unit_required`.
 - API errors (`{ "error": { "code", "message" } }`) are shown as node errors with the message from Fidz and the code as description. Enable **Continue On Fail** to get the message as an output item instead.
 - The result of Register includes what the customer earned and, when the sale earned nothing, a `notice` explaining why. The API allows 120 requests per minute per key.

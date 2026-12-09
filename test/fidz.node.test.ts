@@ -34,6 +34,55 @@ describe('Fidz node', () => {
 		expect(ctx.helpers.httpRequestWithAuthentication.mock.calls[0][0]).toBe('fidzApi');
 	});
 
+	it('gets a customer by CPF with the CPF in the body, never in the URL', async () => {
+		const ctx = exec({ resource: 'customer', operation: 'getByCpf', cpf: '529.982.247-25' }, () => ({
+			id: 1,
+			name: null,
+			phone: null,
+			cpf_masked: '***.982.247-**',
+		}));
+		const [out] = await run(ctx);
+		expect(out[0].json).toMatchObject({ phone: null, cpf_masked: '***.982.247-**' });
+		expect(ctx.calls[0]).toMatchObject({
+			method: 'POST',
+			url: 'https://api.test/v1x/v1/customers/search',
+			body: { cpf: '529.982.247-25' },
+		});
+		expect(ctx.calls[0].qs).toBeUndefined();
+	});
+
+	const sale = { resource: 'sale', operation: 'register', externalId: 'PED-2', amount: 10 };
+
+	it('registers a sale by CPF when there is no phone and passes pending_cpf through', async () => {
+		const ctx = exec({ ...sale, phone: '', cpf: '52998224725', additionalFields: {} }, () => ({
+			pending_cpf: true,
+			customer: null,
+		}));
+		const [out] = await run(ctx);
+		expect(out[0].json).toEqual({ pending_cpf: true, customer: null });
+		expect(ctx.calls[0].body).toEqual({
+			external_id: 'PED-2',
+			cpf: '52998224725',
+			amount_cents: 1000,
+		});
+	});
+
+	it('does not send the CPF when there is a phone', async () => {
+		const ctx = exec(
+			{ ...sale, phone: '11999990000', cpf: '52998224725', additionalFields: {} },
+			() => ({}),
+		);
+		await run(ctx);
+		expect(ctx.calls[0].body).not.toHaveProperty('cpf');
+		expect(ctx.calls[0].body).toHaveProperty('phone', '11999990000');
+	});
+
+	it('rejects a sale without phone and CPF before calling the API', async () => {
+		const ctx = exec({ ...sale, phone: '', cpf: ' ', additionalFields: {} }, () => ({}));
+		await expect(run(ctx)).rejects.toThrow('Informe o celular (Phone) ou o CPF do cliente');
+		expect(ctx.calls).toHaveLength(0);
+	});
+
 	it('creates a customer', async () => {
 		const ctx = exec(
 			{ resource: 'customer', operation: 'create', phone: '11999990000', name: 'Ana' },
