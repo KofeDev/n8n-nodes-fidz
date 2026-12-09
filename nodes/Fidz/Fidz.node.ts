@@ -64,6 +64,12 @@ export class Fidz implements INodeType {
 						description: 'Get a customer and their balance by phone number',
 						action: 'Get a customer',
 					},
+					{
+						name: 'Get by CPF',
+						value: 'getByCpf',
+						description: 'Get a customer and their balance by CPF (Brazilian taxpayer ID)',
+						action: 'Get a customer by CPF',
+					},
 				],
 				default: 'get',
 			},
@@ -95,13 +101,34 @@ export class Fidz implements INodeType {
 				type: 'string',
 				required: true,
 				default: '',
-				displayOptions: {
-					show: {
-						resource: ['customer', 'sale'],
-						operation: ['get', 'create', 'register'],
-					},
-				},
+				displayOptions: { show: { resource: ['customer'], operation: ['get', 'create'] } },
 				description: 'Customer mobile phone number, with area code',
+			},
+			{
+				displayName: 'Phone',
+				name: 'phone',
+				type: 'string',
+				default: '',
+				displayOptions: { show: { resource: ['sale'], operation: ['register'] } },
+				description: 'Customer mobile phone number, with area code. Fill in Phone or CPF.',
+			},
+			{
+				displayName: 'CPF',
+				name: 'cpf',
+				type: 'string',
+				required: true,
+				default: '',
+				displayOptions: { show: { resource: ['customer'], operation: ['getByCpf'] } },
+				description: 'Customer CPF, 11 digits, with or without punctuation',
+			},
+			{
+				displayName: 'CPF',
+				name: 'cpf',
+				type: 'string',
+				default: '',
+				displayOptions: { show: { resource: ['sale'], operation: ['register'] } },
+				description:
+					'Customer CPF, used only when there is no phone. The balance is kept on the CPF until the customer enters it in the Fidz app.',
 			},
 			{
 				displayName: 'Name',
@@ -187,6 +214,10 @@ export class Fidz implements INodeType {
 				if (resource === 'customer' && operation === 'get') {
 					const phone = this.getNodeParameter('phone', i) as string;
 					response = await fidzApiRequest.call(this, 'GET', '/v1/customers', undefined, { phone });
+				} else if (resource === 'customer' && operation === 'getByCpf') {
+					response = await fidzApiRequest.call(this, 'POST', '/v1/customers/search', {
+						cpf: this.getNodeParameter('cpf', i) as string,
+					});
 				} else if (resource === 'customer' && operation === 'create') {
 					response = await fidzApiRequest.call(this, 'POST', '/v1/customers', {
 						phone: this.getNodeParameter('phone', i) as string,
@@ -200,9 +231,16 @@ export class Fidz implements INodeType {
 						});
 					}
 					const extra = this.getNodeParameter('additionalFields', i) as IDataObject;
+					const phone = String(this.getNodeParameter('phone', i) ?? '').trim();
+					const cpf = String(this.getNodeParameter('cpf', i) ?? '').trim();
+					if (!phone && !cpf) {
+						throw new NodeOperationError(this.getNode(), 'Informe o celular (Phone) ou o CPF do cliente', {
+							itemIndex: i,
+						});
+					}
 					const body: IDataObject = {
 						external_id: this.getNodeParameter('externalId', i) as string,
-						phone: this.getNodeParameter('phone', i) as string,
+						...(phone ? { phone } : { cpf }),
 						amount_cents: amountCents,
 					};
 					if (extra.name) body.name = extra.name;
