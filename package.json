@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-fidz",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "n8n community node for the Fidz public API: look up customers, register and cancel sales, and react to loyalty events.",
   "license": "MIT",
   "homepage": "https://github.com/KofeDev/n8n-nodes-fidz#readme",

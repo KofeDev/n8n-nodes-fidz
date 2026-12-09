@@ -18,13 +18,11 @@ jobs:
         with:
           node-version: 22
           registry-url: 'https://registry.npmjs.org'
+      # Trusted publishing (OIDC) needs npm 11.5.1 or later; Node 22 ships npm 10.
+      - run: npm install -g npm@latest
       - run: npm ci
       - run: npm run lint
       - run: npm test
-      # n8n-node release (official @n8n/node-cli flow): lint, build, npm publish with provenance.
-      # With NPM_TOKEN unset, npm authenticates through OIDC trusted publishing.
-      - run: |
-          [ -n "$NPM_TOKEN" ] && npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
-          npm run release
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # n8n-node release (official @n8n/node-cli flow): lint, build, npm publish with provenance,
+      # authenticated through npm trusted publishing (OIDC), without a token.
+      - run: npm run release
