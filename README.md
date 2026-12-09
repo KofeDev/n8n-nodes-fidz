@@ -22,14 +22,14 @@ Saving the credential calls `GET /v1/me` to check the key.
 | Customer | Get | Finds a customer by phone and returns the balance and available rewards. |
 | Customer | Create | Registers a customer (phone and name) without a sale. An existing customer keeps their name. |
 | Sale | Register | Registers a sale: external ID, phone, amount in BRL (sent as cents), optional customer name and unit. Fidz calculates what the customer earns. |
-| Sale | Cancel | Cancels a sale by its external ID and takes back what is left of what it earned. |
+| Sale | Cancel | Cancels a sale registered through the API, on any day, by its external ID. Takes back what is left of what it earned (never a negative balance). Cancelling again, or a sale already cancelled at the counter, returns `already: true`. |
 
 Notes:
 
-- The **external ID** is your own identifier for the sale. Sending the same external ID again with the same data does not register the sale twice; sending it with different data returns an `idempotency_conflict` error.
+- The **external ID** is your own identifier for the sale. Sending the same sale again returns the first result with `replayed: true` and does not credit twice; sending it with different data returns an `idempotency_conflict` error.
 - **Unit** is optional when the store has one active unit. With several active units, pick one (the list comes from `GET /v1/me`) or the API answers `unit_required`.
 - API errors (`{ "error": { "code", "message" } }`) are shown as node errors with the message from Fidz and the code as description. Enable **Continue On Fail** to get the message as an output item instead.
-- The API allows 120 requests per minute per key.
+- The result of Register includes what the customer earned and, when the sale earned nothing, a `notice` explaining why. The API allows 120 requests per minute per key.
 
 ## Fidz Trigger node
 
@@ -37,11 +37,11 @@ Starts a workflow when one of these events happens in the store:
 
 | Event | Value | When |
 | --- | --- | --- |
-| Customer Created | `customer.created` | A customer joins the store's loyalty program. |
+| Customer Created | `customer.created` | A customer gets their first card in the store (sale, standalone registration, counter or app). |
 | Balance Earned | `balance.earned` | A customer earns stamps, points or cashback. |
 | Reward Redeemed | `reward.redeemed` | A customer redeems a reward, points or cashback. |
 
-When the workflow is activated, the node subscribes its webhook URL in Fidz (`POST /v1/hooks`, `source: "n8n"`; subscribing the same URL again keeps its secret) and removes the subscription when the workflow is deactivated. Every delivery is signed with `Fidz-Signature: t=<unix>,v1=<HMAC-SHA256 hex>`; the node checks the signature with the subscription secret and a 5-minute tolerance, and answers `401` to anything else.
+When the workflow is activated, the node subscribes its webhook URL in Fidz (`POST /v1/hooks`, `source: "n8n"`; subscribing the same URL again keeps its secret) and removes the subscription when the workflow is deactivated. The event body has `id`, `type`, `created_at` and `data` (customer, unit, change, balance, sale). Fidz may deliver the same event more than once; `id` identifies it. Every delivery is signed with `Fidz-Signature: t=<unix>,v1=<HMAC-SHA256 hex>`; the node checks the signature with the subscription secret and a 5-minute tolerance, and answers `401` to anything else.
 
 ## Compatibility
 
