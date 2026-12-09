@@ -16,7 +16,7 @@ export class FidzApi implements ICredentialType {
 		dark: 'file:../nodes/Fidz/fidz.dark.svg',
 	};
 
-	documentationUrl = 'https://github.com/leok85/n8n-nodes-fidz#credentials';
+	documentationUrl = 'https://github.com/KofeDev/n8n-nodes-fidz#credentials';
 
 	properties: INodeProperties[] = [
 		{

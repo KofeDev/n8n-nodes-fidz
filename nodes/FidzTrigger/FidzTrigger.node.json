@@ -6,12 +6,12 @@
 	"resources": {
 		"credentialDocumentation": [
 			{
-				"url": "https://github.com/leok85/n8n-nodes-fidz#credentials"
+				"url": "https://github.com/KofeDev/n8n-nodes-fidz#credentials"
 			}
 		],
 		"primaryDocumentation": [
 			{
-				"url": "https://github.com/leok85/n8n-nodes-fidz#readme"
+				"url": "https://github.com/KofeDev/n8n-nodes-fidz#readme"
 			}
 		]
 	}

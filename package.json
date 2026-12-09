@@ -3,7 +3,7 @@
 	"version": "0.1.0",
 	"description": "n8n community node for the Fidz public API: look up customers, register and cancel sales, and react to loyalty events.",
 	"license": "MIT",
-	"homepage": "https://github.com/leok85/n8n-nodes-fidz#readme",
+	"homepage": "https://github.com/KofeDev/n8n-nodes-fidz#readme",
 	"keywords": [
 		"n8n-community-node-package",
 		"fidz",
@@ -16,7 +16,7 @@
 	},
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/leok85/n8n-nodes-fidz.git"
+		"url": "git+https://github.com/KofeDev/n8n-nodes-fidz.git"
 	},
 	"scripts": {
 		"build": "n8n-node build",
