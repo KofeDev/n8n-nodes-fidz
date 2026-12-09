@@ -35,12 +35,15 @@ describe('Fidz node', () => {
 	});
 
 	it('gets a customer by CPF with the CPF in the body, never in the URL', async () => {
-		const ctx = exec({ resource: 'customer', operation: 'getByCpf', cpf: '529.982.247-25' }, () => ({
-			id: 1,
-			name: null,
-			phone: null,
-			cpf_masked: '***.982.247-**',
-		}));
+		const ctx = exec(
+			{ resource: 'customer', operation: 'getByCpf', cpf: '529.982.247-25' },
+			() => ({
+				id: 1,
+				name: null,
+				phone: null,
+				cpf_masked: '***.982.247-**',
+			}),
+		);
 		const [out] = await run(ctx);
 		expect(out[0].json).toMatchObject({ phone: null, cpf_masked: '***.982.247-**' });
 		expect(ctx.calls[0]).toMatchObject({
@@ -79,7 +82,7 @@ describe('Fidz node', () => {
 
 	it('rejects a sale without phone and CPF before calling the API', async () => {
 		const ctx = exec({ ...sale, phone: '', cpf: ' ', additionalFields: {} }, () => ({}));
-		await expect(run(ctx)).rejects.toThrow('Informe o celular (Phone) ou o CPF do cliente');
+		await expect(run(ctx)).rejects.toThrow('Informe o celular ou o CPF do cliente');
 		expect(ctx.calls).toHaveLength(0);
 	});
 
@@ -151,7 +154,7 @@ describe('Fidz node', () => {
 			},
 			() => ({}),
 		);
-		await expect(run(ctx)).rejects.toThrow('Amount must be greater than zero');
+		await expect(run(ctx)).rejects.toThrow('O valor deve ser maior que zero');
 		expect(ctx.calls).toHaveLength(0);
 	});
 

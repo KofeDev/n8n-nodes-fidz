@@ -32,6 +32,6 @@ describe('extractFidzError', () => {
 			message: 'socket hang up',
 			httpCode: undefined,
 		});
-		expect(extractFidzError(undefined).message).toBe('Request failed');
+		expect(extractFidzError(undefined).message).toBe('A chamada à Fidz falhou');
 	});
 });

@@ -18,8 +18,9 @@ export class FidzTrigger implements INodeType {
 		icon: { light: 'file:fidz.svg', dark: 'file:fidz.dark.svg' },
 		group: ['trigger'],
 		version: 1,
-		subtitle: '={{$parameter["events"].join(", ")}}',
-		description: 'Starts the workflow when something happens in your Fidz store',
+		subtitle:
+			'={{ $parameter["events"].map((event) => ({ "balance.earned": "Saldo ganho", "customer.created": "Cliente novo", "reward.redeemed": "Resgate" })[event]).join(", ") }}',
+		description: 'Inicia o fluxo quando algo acontece na sua loja Fidz',
 		defaults: {
 			name: 'Fidz Trigger',
 		},
@@ -41,26 +42,26 @@ export class FidzTrigger implements INodeType {
 		],
 		properties: [
 			{
-				displayName: 'Events',
+				displayName: 'Eventos',
 				name: 'events',
 				type: 'multiOptions',
 				required: true,
 				default: ['customer.created'],
 				options: [
 					{
-						name: 'Balance Earned',
+						name: 'Saldo Ganho',
 						value: 'balance.earned',
-						description: 'A customer earned stamps, points or cashback',
+						description: 'O cliente ganhou selos, pontos ou cashback',
 					},
 					{
-						name: 'Customer Created',
+						name: 'Cliente Novo',
 						value: 'customer.created',
-						description: "A customer was added to the store's loyalty program",
+						description: 'Um cliente entrou no programa de fidelidade da loja',
 					},
 					{
-						name: 'Reward Redeemed',
+						name: 'Resgate',
 						value: 'reward.redeemed',
-						description: 'A customer redeemed a reward, points or cashback',
+						description: 'O cliente usou o prêmio, pontos ou cashback',
 					},
 				],
 			},
@@ -101,7 +102,7 @@ export class FidzTrigger implements INodeType {
 						await fidzApiRequest.call(this, 'DELETE', `/v1/hooks/${data.hookId}`);
 					} catch (error) {
 						this.logger.warn(
-							`Fidz: could not delete webhook ${data.hookId}: ${(error as Error).message}`,
+							`Fidz: não foi possível remover o webhook ${data.hookId}: ${(error as Error).message}`,
 						);
 						return false;
 					}

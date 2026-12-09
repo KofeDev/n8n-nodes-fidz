@@ -20,22 +20,22 @@ export class FidzApi implements ICredentialType {
 
 	properties: INodeProperties[] = [
 		{
-			displayName: 'API Key',
+			displayName: 'Chave da API',
 			name: 'apiKey',
 			type: 'string',
 			typeOptions: { password: true },
 			default: '',
 			required: true,
 			description:
-				'Created by the store owner in Fidz Gestão › Configurações › Integrações › API e automações',
+				'Criada pelo dono da loja na Gestão › Configurações › Integrações › API e automações',
 		},
 		{
-			displayName: 'Base URL',
+			displayName: 'URL Base',
 			name: 'baseUrl',
 			type: 'string',
 			default: 'https://lyrsuqkjgjyntploslpv.supabase.co/functions/v1/api',
 			required: true,
-			description: 'Base URL of the Fidz public API, without a trailing slash',
+			description: 'Endereço da API da Fidz, sem barra no final',
 		},
 	];
 

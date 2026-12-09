@@ -47,6 +47,7 @@ export function extractFidzError(error: unknown): FidzApiErrorInfo {
 		if (found?.message) return { code: found.code, message: found.message, httpCode };
 	}
 
-	const fallback = typeof err.message === 'string' && err.message ? err.message : 'Request failed';
+	const fallback =
+		typeof err.message === 'string' && err.message ? err.message : 'A chamada à Fidz falhou';
 	return { message: fallback, httpCode };
 }

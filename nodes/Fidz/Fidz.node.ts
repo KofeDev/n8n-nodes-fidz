@@ -19,8 +19,9 @@ export class Fidz implements INodeType {
 		icon: { light: 'file:fidz.svg', dark: 'file:fidz.dark.svg' },
 		group: ['transform'],
 		version: 1,
-		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
-		description: 'Look up customers and register or cancel sales in Fidz',
+		subtitle:
+			'={{ ({ get: "Buscar cliente", getByCpf: "Buscar cliente por CPF", create: "Cadastrar cliente", register: "Registrar venda", cancel: "Cancelar venda" })[$parameter["operation"]] }}',
+		description: 'Busca clientes e registra ou cancela vendas na Fidz',
 		defaults: {
 			name: 'Fidz',
 		},
@@ -35,82 +36,82 @@ export class Fidz implements INodeType {
 		],
 		properties: [
 			{
-				displayName: 'Resource',
+				displayName: 'Recurso',
 				name: 'resource',
 				type: 'options',
 				noDataExpression: true,
 				options: [
-					{ name: 'Customer', value: 'customer' },
-					{ name: 'Sale', value: 'sale' },
+					{ name: 'Cliente', value: 'customer' },
+					{ name: 'Venda', value: 'sale' },
 				],
 				default: 'customer',
 			},
 			{
-				displayName: 'Operation',
+				displayName: 'Operação',
 				name: 'operation',
 				type: 'options',
 				noDataExpression: true,
 				displayOptions: { show: { resource: ['customer'] } },
 				options: [
 					{
-						name: 'Create',
+						name: 'Cadastrar',
 						value: 'create',
-						description: 'Register a customer without a sale',
-						action: 'Create a customer',
+						description: 'Cadastra um cliente sem venda',
+						action: 'Cadastrar cliente',
 					},
 					{
-						name: 'Get',
+						name: 'Buscar',
 						value: 'get',
-						description: 'Get a customer and their balance by phone number',
-						action: 'Get a customer',
+						description: 'Busca um cliente e o saldo pelo celular',
+						action: 'Buscar cliente',
 					},
 					{
-						name: 'Get by CPF',
+						name: 'Buscar Por CPF',
 						value: 'getByCpf',
-						description: 'Get a customer and their balance by CPF (Brazilian taxpayer ID)',
-						action: 'Get a customer by CPF',
+						description: 'Busca um cliente e o saldo pelo CPF',
+						action: 'Buscar cliente por CPF',
 					},
 				],
 				default: 'get',
 			},
 			{
-				displayName: 'Operation',
+				displayName: 'Operação',
 				name: 'operation',
 				type: 'options',
 				noDataExpression: true,
 				displayOptions: { show: { resource: ['sale'] } },
 				options: [
 					{
-						name: 'Cancel',
+						name: 'Cancelar',
 						value: 'cancel',
-						description: 'Cancel a sale by its external ID and take back what it earned',
-						action: 'Cancel a sale',
+						description: 'Cancela uma venda pelo ID externo e retira o que ela rendeu',
+						action: 'Cancelar venda',
 					},
 					{
-						name: 'Register',
+						name: 'Registrar',
 						value: 'register',
-						description: 'Register a sale and credit the customer',
-						action: 'Register a sale',
+						description: 'Registra uma venda e credita o cliente',
+						action: 'Registrar venda',
 					},
 				],
 				default: 'register',
 			},
 			{
-				displayName: 'Phone',
+				displayName: 'Celular',
 				name: 'phone',
 				type: 'string',
 				required: true,
 				default: '',
 				displayOptions: { show: { resource: ['customer'], operation: ['get', 'create'] } },
-				description: 'Customer mobile phone number, with area code',
+				description: 'Celular do cliente, com DDD',
 			},
 			{
-				displayName: 'Phone',
+				displayName: 'Celular',
 				name: 'phone',
 				type: 'string',
 				default: '',
 				displayOptions: { show: { resource: ['sale'], operation: ['register'] } },
-				description: 'Customer mobile phone number, with area code. Fill in Phone or CPF.',
+				description: 'Celular do cliente, com DDD. Informe o celular ou o CPF.',
 			},
 			{
 				displayName: 'CPF',
@@ -119,7 +120,7 @@ export class Fidz implements INodeType {
 				required: true,
 				default: '',
 				displayOptions: { show: { resource: ['customer'], operation: ['getByCpf'] } },
-				description: 'Customer CPF, 11 digits, with or without punctuation',
+				description: 'CPF do cliente, 11 dígitos, com ou sem pontuação',
 			},
 			{
 				displayName: 'CPF',
@@ -128,60 +129,60 @@ export class Fidz implements INodeType {
 				default: '',
 				displayOptions: { show: { resource: ['sale'], operation: ['register'] } },
 				description:
-					'Customer CPF, used only when there is no phone. The balance is kept on the CPF until the customer enters it in the Fidz app.',
+					'Usado só quando não há celular. O saldo fica guardado no CPF até o cliente informá-lo no app da Fidz.',
 			},
 			{
-				displayName: 'Name',
+				displayName: 'Nome',
 				name: 'name',
 				type: 'string',
 				required: true,
 				default: '',
 				displayOptions: { show: { resource: ['customer'], operation: ['create'] } },
-				description: 'Customer name',
+				description: 'Nome do cliente',
 			},
 			{
-				displayName: 'External ID',
+				displayName: 'ID Externo',
 				name: 'externalId',
 				type: 'string',
 				required: true,
 				default: '',
 				displayOptions: { show: { resource: ['sale'], operation: ['register', 'cancel'] } },
 				description:
-					'Your own identifier for the sale (up to 100 characters). Sending the same one again does not register the sale twice.',
+					'Identificador da venda no seu sistema (até 100 caracteres). Repetir o mesmo não registra a venda duas vezes.',
 			},
 			{
-				displayName: 'Amount (BRL)',
+				displayName: 'Valor (R$)',
 				name: 'amount',
 				type: 'number',
 				required: true,
 				typeOptions: { minValue: 0.01, numberPrecision: 2 },
 				default: 0,
 				displayOptions: { show: { resource: ['sale'], operation: ['register'] } },
-				description: 'Amount paid, in reais. It is sent to Fidz in cents.',
+				description: 'Valor pago, em reais',
 			},
 			{
-				displayName: 'Additional Fields',
+				displayName: 'Campos Adicionais',
 				name: 'additionalFields',
 				type: 'collection',
-				placeholder: 'Add Field',
+				placeholder: 'Adicionar Campo',
 				default: {},
 				displayOptions: { show: { resource: ['sale'], operation: ['register'] } },
 				options: [
 					{
-						displayName: 'Customer Name',
+						displayName: 'Nome',
 						name: 'name',
 						type: 'string',
 						default: '',
-						description: 'Name used if the customer is created by this sale',
+						description: 'Usado se o cliente for cadastrado nesta venda',
 					},
 					{
-						displayName: 'Unit Name or ID',
+						displayName: 'Unidade Name or ID',
 						name: 'unitId',
 						type: 'options',
 						typeOptions: { loadOptionsMethod: 'getUnits' },
 						default: '',
 						description:
-							'Unit where the sale happened. Required only when the store has more than one active unit. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+							'Obrigatória só se a loja tem mais de uma unidade ativa. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
 					},
 				],
 			},
@@ -226,7 +227,7 @@ export class Fidz implements INodeType {
 				} else if (resource === 'sale' && operation === 'register') {
 					const amountCents = toCents(this.getNodeParameter('amount', i) as number);
 					if (amountCents === undefined) {
-						throw new NodeOperationError(this.getNode(), 'Amount must be greater than zero', {
+						throw new NodeOperationError(this.getNode(), 'O valor deve ser maior que zero', {
 							itemIndex: i,
 						});
 					}
@@ -234,7 +235,7 @@ export class Fidz implements INodeType {
 					const phone = String(this.getNodeParameter('phone', i) ?? '').trim();
 					const cpf = String(this.getNodeParameter('cpf', i) ?? '').trim();
 					if (!phone && !cpf) {
-						throw new NodeOperationError(this.getNode(), 'Informe o celular (Phone) ou o CPF do cliente', {
+						throw new NodeOperationError(this.getNode(), 'Informe o celular ou o CPF do cliente', {
 							itemIndex: i,
 						});
 					}
@@ -256,7 +257,7 @@ export class Fidz implements INodeType {
 				} else {
 					throw new NodeOperationError(
 						this.getNode(),
-						`The operation "${operation}" is not supported for "${resource}"`,
+						`A operação "${operation}" não existe para "${resource}"`,
 						{ itemIndex: i },
 					);
 				}
