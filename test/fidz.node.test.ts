@@ -36,13 +36,14 @@ describe('Fidz node', () => {
 
 	it('gets a customer by CPF with the CPF in the body, never in the URL', async () => {
 		const ctx = exec({ resource: 'customer', operation: 'getByCpf', cpf: '529.982.247-25' }, () => ({
-			id: 1,
+			id: -1,
 			name: null,
 			phone: null,
 			cpf_masked: '***.982.247-**',
+			pending_cpf: true,
 		}));
 		const [out] = await run(ctx);
-		expect(out[0].json).toMatchObject({ phone: null, cpf_masked: '***.982.247-**' });
+		expect(out[0].json).toMatchObject({ phone: null, cpf_masked: '***.982.247-**', pending_cpf: true });
 		expect(ctx.calls[0]).toMatchObject({
 			method: 'POST',
 			url: 'https://api.test/v1x/v1/customers/search',
@@ -55,11 +56,12 @@ describe('Fidz node', () => {
 
 	it('registers a sale by CPF when there is no phone and passes pending_cpf through', async () => {
 		const ctx = exec({ ...sale, phone: '', cpf: '52998224725', additionalFields: {} }, () => ({
+			new_customer: true,
 			pending_cpf: true,
 			customer: null,
 		}));
 		const [out] = await run(ctx);
-		expect(out[0].json).toEqual({ pending_cpf: true, customer: null });
+		expect(out[0].json).toEqual({ new_customer: true, pending_cpf: true, customer: null });
 		expect(ctx.calls[0].body).toEqual({
 			external_id: 'PED-2',
 			cpf: '52998224725',
