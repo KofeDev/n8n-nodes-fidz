@@ -128,7 +128,7 @@ export class Fidz implements INodeType {
 				default: '',
 				displayOptions: { show: { resource: ['sale'], operation: ['register'] } },
 				description:
-					'Customer CPF, used only when there is no phone. The balance is kept on the CPF until the customer enters it in the Fidz app.',
+					'Customer CPF, used only when there is no phone. While the store only knows the customer by CPF, the result has pending_cpf true and no customer.',
 			},
 			{
 				displayName: 'Name',
