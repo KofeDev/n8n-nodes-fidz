@@ -105,14 +105,6 @@ export class Fidz implements INodeType {
 				description: 'Customer mobile phone number, with area code',
 			},
 			{
-				displayName: 'Phone',
-				name: 'phone',
-				type: 'string',
-				default: '',
-				displayOptions: { show: { resource: ['sale'], operation: ['register'] } },
-				description: 'Customer mobile phone number, with area code. Fill in Phone or CPF.',
-			},
-			{
 				displayName: 'CPF',
 				name: 'cpf',
 				type: 'string',
@@ -120,15 +112,6 @@ export class Fidz implements INodeType {
 				default: '',
 				displayOptions: { show: { resource: ['customer'], operation: ['getByCpf'] } },
 				description: 'Customer CPF, 11 digits, with or without punctuation',
-			},
-			{
-				displayName: 'CPF',
-				name: 'cpf',
-				type: 'string',
-				default: '',
-				displayOptions: { show: { resource: ['sale'], operation: ['register'] } },
-				description:
-					'Customer CPF, used only when there is no phone. While the store only knows the customer by CPF, the result has pending_cpf true and no customer.',
 			},
 			{
 				displayName: 'Name',
@@ -168,11 +151,26 @@ export class Fidz implements INodeType {
 				displayOptions: { show: { resource: ['sale'], operation: ['register'] } },
 				options: [
 					{
+						displayName: 'CPF',
+						name: 'cpf',
+						type: 'string',
+						default: '',
+						description:
+							'Customer CPF, used only when there is no phone. While the store only knows the customer by CPF, the result has pending_cpf true and no customer.',
+					},
+					{
 						displayName: 'Customer Name',
 						name: 'name',
 						type: 'string',
 						default: '',
 						description: 'Name used if the customer is created by this sale',
+					},
+					{
+						displayName: 'Phone',
+						name: 'phone',
+						type: 'string',
+						default: '',
+						description: 'Customer mobile phone number, with area code. Fill in Phone or CPF.',
 					},
 					{
 						displayName: 'Unit Name or ID',
@@ -231,10 +229,10 @@ export class Fidz implements INodeType {
 						});
 					}
 					const extra = this.getNodeParameter('additionalFields', i) as IDataObject;
-					const phone = String(this.getNodeParameter('phone', i) ?? '').trim();
-					const cpf = String(this.getNodeParameter('cpf', i) ?? '').trim();
+					const phone = String(extra.phone ?? '').trim();
+					const cpf = String(extra.cpf ?? '').trim();
 					if (!phone && !cpf) {
-						throw new NodeOperationError(this.getNode(), 'Informe o celular (Phone) ou o CPF do cliente', {
+						throw new NodeOperationError(this.getNode(), 'Provide either Phone or CPF for the customer', {
 							itemIndex: i,
 						});
 					}

@@ -28,7 +28,7 @@ Saving the credential calls `GET /v1/me` to check the key.
 Notes:
 
 - The **external ID** is your own identifier for the sale. Sending the same sale again returns the first result with `replayed: true` and does not credit twice; sending it with different data returns an `idempotency_conflict` error.
-- **Phone or CPF**: at least one is required to register a sale. With both, the phone wins and the CPF is not sent.
+- **Phone or CPF** (Additional Fields): at least one is required to register a sale. With both, the phone wins and the CPF is not sent.
 - While the store only knows a customer by CPF (a sale or import with just the CPF), that customer is **awaiting the customer**, whether or not they have a Fidz account. Get by CPF returns `pending_cpf: true`, `name` and `phone` set to `null`, `cpf_masked` filled in (`***.982.247-**`), no available rewards and a negative `id`; with no balance in the store it returns not found. Get (by phone) does not find them. Registering a sale with only the CPF returns `pending_cpf: true` and `customer: null` (`new_customer: true` on the first sale of that CPF in the store), and so does cancelling it (`customer: null`). No trigger event is sent for them until they identify themselves in the store.
 - Get by CPF only finds customers with a card in the store. Searches without a result are limited to 30 per hour per store.
 - **Unit** is optional when the store has one active unit. With several active units, pick one (the list comes from `GET /v1/me`) or the API answers `unit_required`.
