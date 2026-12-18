@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1
 
 - Sale › Register: Phone and CPF moved to Additional Fields (at least one is still required), and the error message is in English, as the n8n verification review requires. Existing workflows that set Phone or CPF on this operation must set them again under Additional Fields.
 - Docs and descriptions follow the API: a customer the store knows only by CPF comes with `pending_cpf: true`, is not found by phone and sends no trigger events.
