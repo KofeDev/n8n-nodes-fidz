@@ -55,7 +55,7 @@ describe('Fidz node', () => {
 	const sale = { resource: 'sale', operation: 'register', externalId: 'PED-2', amount: 10 };
 
 	it('registers a sale by CPF when there is no phone and passes pending_cpf through', async () => {
-		const ctx = exec({ ...sale, phone: '', cpf: '52998224725', additionalFields: {} }, () => ({
+		const ctx = exec({ ...sale, additionalFields: { cpf: '52998224725' } }, () => ({
 			new_customer: true,
 			pending_cpf: true,
 			customer: null,
@@ -71,7 +71,7 @@ describe('Fidz node', () => {
 
 	it('does not send the CPF when there is a phone', async () => {
 		const ctx = exec(
-			{ ...sale, phone: '11999990000', cpf: '52998224725', additionalFields: {} },
+			{ ...sale, additionalFields: { phone: '11999990000', cpf: '52998224725' } },
 			() => ({}),
 		);
 		await run(ctx);
@@ -80,8 +80,8 @@ describe('Fidz node', () => {
 	});
 
 	it('rejects a sale without phone and CPF before calling the API', async () => {
-		const ctx = exec({ ...sale, phone: '', cpf: ' ', additionalFields: {} }, () => ({}));
-		await expect(run(ctx)).rejects.toThrow('Informe o celular (Phone) ou o CPF do cliente');
+		const ctx = exec({ ...sale, additionalFields: { cpf: ' ' } }, () => ({}));
+		await expect(run(ctx)).rejects.toThrow('Provide either Phone or CPF for the customer');
 		expect(ctx.calls).toHaveLength(0);
 	});
 
@@ -104,9 +104,8 @@ describe('Fidz node', () => {
 				resource: 'sale',
 				operation: 'register',
 				externalId: 'PED-1',
-				phone: '11999990000',
 				amount: 19.9,
-				additionalFields: { name: 'Ana', unitId: 'u1' },
+				additionalFields: { phone: '11999990000', name: 'Ana', unitId: 'u1' },
 			},
 			() => ({ id: 's1' }),
 		);
